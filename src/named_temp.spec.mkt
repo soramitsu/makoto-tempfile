@@ -1,0 +1,23 @@
+/// Result of publishing an exclusively created named temporary file.
+pub enum Published {
+    /// The original file contents were synced, the destination linked and the staging name removed.
+    Complete,
+    /// The operation did not install the destination.
+    Refused,
+    /// The destination was installed, but removing the staging name failed.
+    CleanupPending,
+}
+
+/// Create a private stage at the supplied path, write and sync the initialized
+/// bytes, then publish at destination without replacing an existing entry.
+/// Both paths must name distinct entries in a directory controlled by the caller. Sync the
+/// containing directory separately before acknowledging durable publication.
+pub fn publish_new(
+    stage: &[u8],
+    stage_len: usize,
+    destination: &[u8],
+    name_len: usize,
+    data: &[u8],
+    used: usize,
+) -> Published
+    uses io;

@@ -1,0 +1,53 @@
+use named_temp::Published;
+
+fn run(data: &mut [u8]) -> u8
+    uses io
+{
+    let mut staging = [0u8; 4096];
+    let s = os_arg(1, &mut staging);
+    let mut destination = [0u8; 4096];
+    let d = os_arg(2, &mut destination);
+    let mut number = [0u8; 20];
+    let count = os_arg(3, &mut number);
+    if s <= 0 || d <= 0 || count <= 0 {
+        return 2;
+    }
+    let mut size: usize = 0;
+    let mut i: usize = 0;
+    while i < count as usize
+        decreases count as usize - i
+    {
+        let ch = number[i];
+        if ch < 48 || ch > 57 || size > data.len() {
+            return 2;
+        }
+        size = size * 10 + (ch - 48) as usize;
+        i += 1;
+    }
+    i = 0;
+    while i < size && i < data.len()
+        decreases data.len() - i
+    {
+        data[i] = (i ^ (i >> 8)) as% u8;
+        i += 1;
+    }
+    let outcome = named_temp::publish_new(
+        &staging,
+        s as usize,
+        &destination,
+        d as usize,
+        &data,
+        size,
+    );
+    match outcome {
+        Published::Complete => 0,
+        Published::Refused => 1,
+        Published::CleanupPending => 3,
+    }
+}
+
+fn main() -> u8
+    uses io
+{
+    run(&mut scratch_bytes(33554432))
+}
